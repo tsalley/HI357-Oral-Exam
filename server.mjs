@@ -157,8 +157,14 @@ app.get('/token', requireAccess('participant','instructor'), async (req, res) =>
       body: JSON.stringify({ session: { type: 'realtime', model: 'gpt-realtime' } }),
     });
     if (!response.ok) {
-      return res.status(502).json({ error: 'Unable to create realtime session token' });
-    }
+  const details = await response.json().catch(() => ({}));
+  console.error('OpenAI token request failed:', {
+    status: response.status,
+    code: details.error?.code,
+    type: details.error?.type
+  });
+  return res.status(502).json({ error: 'Unable to create realtime session token' });
+}
     const data = await response.json();
     if (typeof data.value !== 'string') {
       return res.status(502).json({ error: 'Realtime token missing in API response' });
